@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FutureDekho — Mera Future Card</title>
+<meta name="description" content="Naam aur janm-tithi daalo, apna mazedaar Future Card banao aur doston ko bhejo. Sirf manoranjan ke liye hai.">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background:
+      radial-gradient(1.5px 1.5px at 12% 18%, rgba(255,255,255,.9) 50%, transparent 51%),
+      radial-gradient(1px 1px at 82% 10%, rgba(255,255,255,.8) 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 64% 32%, rgba(255,209,102,.9) 50%, transparent 51%),
+      radial-gradient(1px 1px at 28% 58%, rgba(255,255,255,.7) 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 90% 66%, rgba(255,255,255,.8) 50%, transparent 51%),
+      radial-gradient(1px 1px at 8% 84%, rgba(255,209,102,.8) 50%, transparent 51%),
+      radial-gradient(900px 520px at 50% -10%, #2b3577 0%, transparent 60%),
+      linear-gradient(160deg, #0b1026 0%, #1b2452 55%, #3a1c5c 100%);
+    background-attachment: fixed;
+    color: #f4f1ff; min-height: 100vh; padding: 20px 16px 40px;
+  }
+  .wrap { max-width: 460px; margin: 0 auto; }
+  header { text-align: center; padding: 16px 0 6px; }
+  .logo { font-size: 44px; filter: drop-shadow(0 6px 18px rgba(255,183,3,.45)); }
+  h1 { font-size: 34px; letter-spacing: .5px; }
+  h1 .gold { color: #ffd166; }
+  .tagline { color: #c9c4ee; margin-top: 6px; font-size: 15px; line-height: 1.55; }
+  .panel {
+    background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.16);
+    border-radius: 20px; padding: 20px; margin-top: 20px;
+    backdrop-filter: blur(6px); box-shadow: 0 14px 34px rgba(0,0,0,.35);
+  }
+  label { display: block; font-size: 14px; color: #d9d4ff; margin: 14px 0 6px; }
+  label:first-child { margin-top: 0; }
+  input {
+    width: 100%; padding: 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,.25);
+    background: rgba(0,0,0,.28); color: #fff; font-size: 17px; outline: none;
+  }
+  input:focus { border-color: #ffd166; box-shadow: 0 0 0 3px rgba(255,209,102,.25); }
+  .error { display: none; color: #ffb3b3; font-size: 13.5px; margin-top: 10px; text-align: center; }
+  button {
+    width: 100%; padding: 16px; margin-top: 20px; border: none; border-radius: 14px;
+    background: linear-gradient(90deg, #ffb703, #fb8500); color: #231303;
+    font-size: 18px; font-weight: 700; cursor: pointer;
+    box-shadow: 0 10px 24px rgba(251,133,0,.35);
+  }
+  button:active { transform: scale(.98); }
+  .privacy { font-size: 12.5px; color: #a9a3d6; text-align: center; margin-top: 12px; line-height: 1.55; }
+  #cardBox { display: none; margin-top: 24px; }
+  .card {
+    border-radius: 26px; padding: 26px 22px 20px; position: relative; overflow: hidden;
+    background:
+      radial-gradient(420px 220px at 85% -10%, rgba(255,209,102,.35), transparent 60%),
+      linear-gradient(150deg, #232a63, #4b1d7a 60%, #8a2be2);
+    border: 2px solid rgba(255,209,102,.65);
+    box-shadow: 0 22px 50px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.35);
+    animation: pop .55s ease;
+  }
+  .card::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.14) 45%, transparent 60%);
+  }
+  @keyframes pop { from { transform: scale(.92) translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .card-top { display: flex; align-items: center; gap: 14px; position: relative; }
+  .avatar {
+    width: 58px; height: 58px; flex: 0 0 58px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; font-weight: 800; color: #231303;
+    background: linear-gradient(140deg, #ffe29a, #ffb703);
+    border: 2px solid rgba(255,255,255,.7); box-shadow: 0 8px 20px rgba(0,0,0,.4);
+  }
+  .card .small { font-size: 11.5px; letter-spacing: 2.5px; color: #ffd166; text-transform: uppercase; }
+  .card h2 { font-size: 27px; margin: 3px 0 2px; line-height: 1.15; word-break: break-word; }
+  .card .year { color: #d9d4ff; font-size: 14.5px; }
+  .badge {
+    position: absolute; top: 18px; right: 18px; z-index: 1;
+    font-size: 11px; font-weight: 800; letter-spacing: 1px;
+    padding: 6px 10px; border-radius: 999px; color: #231303;
+    background: linear-gradient(90deg, #ffe29a, #ffb703);
+    box-shadow: 0 6px 16px rgba(0,0,0,.35);
+  }
+  .badge.rare { background: linear-gradient(90deg, #a5f3fc, #38bdf8); }
+  .badge.super { background: linear-gradient(90deg, #fbcfe8, #f472b6); color: #3b0a24; }
+  .rows { margin-top: 16px; position: relative; }
+  .row {
+    background: rgba(0,0,0,.25); border: 1px solid rgba(255,255,255,.08);
+    border-radius: 14px; padding: 12px 15px; margin-top: 10px;
+  }
+  .row .k { font-size: 11.5px; letter-spacing: 1.6px; color: #bdb6f2; text-transform: uppercase; }
+  .row .v { font-size: 17.5px; font-weight: 600; margin-top: 3px; line-height: 1.42; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .two .row { margin-top: 10px; }
+  .swatch { display: inline-block; width: 15px; height: 15px; border-radius: 50%; vertical-align: -2px; margin-right: 7px; border: 2px solid rgba(255,255,255,.75); }
+  .good {
+    margin-top: 16px; padding: 15px; border-radius: 14px; text-align: center; position: relative;
+    background: rgba(255,209,102,.16); border: 1px dashed rgba(255,209,102,.7);
+    font-size: 16.5px; line-height: 1.55;
+  }
+  .card-foot { margin-top: 14px; text-align: center; font-size: 11.5px; color: rgba(244,241,255,.75); position: relative; }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+  .actions button { margin-top: 0; font-size: 15px; padding: 14px 8px; }
+  .btn-wa { background: linear-gradient(90deg, #25d366, #128c7e); color: #fff; box-shadow: 0 10px 24px rgba(37,211,102,.3); }
+  .btn-ghost { background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.3); box-shadow: none; }
+  .btn-wide { grid-column: 1 / -1; }
+  .disclaimer {
+    margin-top: 22px; font-size: 13px; line-height: 1.65; color: #c9c4ee;
+    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1);
+    border-radius: 14px; padding: 14px 16px; text-align: center;
+  }
+  .premium { margin-top: 16px; text-align: center; color: #a9a3d6; font-size: 13.5px; line-height: 1.6; }
+  .premium b { color: #ffd166; }
+  .card.golden {
+    background:
+      radial-gradient(420px 220px at 85% -10%, rgba(255,226,154,.5), transparent 60%),
+      linear-gradient(150deg, #4a2f00, #8a5a00 55%, #d4a017);
+    border: 3px solid #ffe29a;
+    box-shadow: 0 22px 54px rgba(212,160,23,.45), inset 0 1px 0 rgba(255,255,255,.4);
+  }
+  .card.golden .row { background: rgba(0,0,0,.32); }
+  .card.golden .good { background: rgba(255,226,154,.22); border-color: #ffe29a; }
+  footer { text-align: center; margin-top: 26px; color: #8f89c4; font-size: 12.5px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">🔮</div>
+    <h1>Future<span class="gold">Dekho</span></h1>
+    <p class="tagline">Naam aur janm-tithi daalo,<br>apna mazedaar <b>Future Card</b> banao aur doston ko bhejo!</p>
+  </header>
+
+  <div class="panel">
+    <label for="name">Tumhara naam</label>
+    <input id="name" type="text" placeholder="Jaise: Akhilesh" autocomplete="off" maxlength="30">
+    <label for="dob">Janm-tithi (date of birth)</label>
+    <input id="dob" type="date">
+    <button id="makeBtn" type="button">✨ Mera Future Card Banao</button>
+    <p class="error" id="error"></p>
+    <p class="privacy">Naam aur tithi sirf tumhare phone mein rehti hai —<br>kuch bhi save ya bheja nahi jaata. Ek hi naam + tithi par<br>har baar wahi card banta hai.</p>
+  </div>
+
+  <div id="cardBox">
+    <div class="card" id="card">
+      <div class="badge" id="cBadge"></div>
+      <div class="card-top">
+        <div class="avatar" id="cAvatar">?</div>
+        <div>
+          <div class="small">Mera Future Card</div>
+          <h2 id="cName"></h2>
+          <div class="year" id="cYear"></div>
+        </div>
+      </div>
+      <div class="rows">
+        <div class="row"><div class="k">🏙️ Future Sheher</div><div class="v" id="cCity"></div></div>
+        <div class="row"><div class="k">💼 Future Kaam</div><div class="v" id="cWork"></div></div>
+        <div class="row"><div class="k">🚀 Future Sawari</div><div class="v" id="cRide"></div></div>
+        <div class="row"><div class="k">🏠 Future Ghar</div><div class="v" id="cHome"></div></div>
+        <div class="row"><div class="k">🤖 Future Dost</div><div class="v" id="cFriend"></div></div>
+        <div class="row"><div class="k">⭐ Superpower</div><div class="v" id="cPower"></div></div>
+        <div class="two">
+          <div class="row"><div class="k">🍀 Lucky Number</div><div class="v" id="cLucky"></div></div>
+          <div class="row"><div class="k">🎨 Lucky Rang</div><div class="v" id="cColor"></div></div>
+        </div>
+      </div>
+      <div class="good" id="cGood"></div>
+      <div class="card-foot">FutureDekho • Sirf manoranjan ke liye hai, asal bhavishya nahi</div>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn-wa btn-wide" id="waBtn">💬 WhatsApp par Bhejo</button>
+      <button type="button" id="imgBtn">🖼️ Card ki Photo</button>
+      <button type="button" class="btn-ghost" id="shareBtn">📤 Share / Copy</button>
+      <button type="button" class="btn-ghost" id="goldBtn">👑 Golden Design</button>
+      <button type="button" class="btn-ghost" id="againBtn">🔄 Dobara Banao</button>
+    </div>
+    <p class="premium">Golden design abhi <b>muft mein dikhaya</b> ja raha hai.<br>Aage Premium Card mein photo wala card aur doston ke saath future-jodi milegi.</p>
+  </div>
+
+  <p class="disclaimer">⚠️ Ye sirf <b>manoranjan (entertainment)</b> ke liye hai. Ye asal bhavishya nahi batata, aur is par bharosa karke koi faisla mat lena. Future tumhari mehnat se banta hai. ❤️</p>
+
+  <footer>FutureDekho • Demo version<br>Chiku ne banaya, Akhilesh ke idea par</footer>
+</div>
+
+<script>
+  var cities = [
+    "Udaan Nagar — jahan ghar hawa mein tairte hain",
+    "Chand Basti — Chaand par pehla gaon",
+    "Neon Ranchi 2080 — chamakti sadkein, flying auto",
+    "Samundar Sheher — paani ke neeche glass ke ghar",
+    "Baadal Gaon — badalon ke upar khet aur bazaar",
+    "Robot Mohalla — har ghar mein ek dost robot",
+    "Suraj Nagri — suraj ki roshni se chalta sheher",
+    "Taara Colony — taaron ke beech chhota sa ghar",
+    "Hawa Mahal City — bina pahiye wali gaadiyon ka sheher",
+    "Jungle Tech Gaon — pedon par ghar, phone ped par charge",
+    "Mangal Basti — laal grah par pehli chai ki dukaan",
+    "Pahad Udaan Gaon — jharnon ke paas tairte ghar",
+    "Digital Dilli 2075 — hologram bazaar, robot traffic police",
+    "Nadi Kinara Future Gaon — saaf nadi, solar naav, drone dakiya",
+    "Barf Sheher — garam glass ke ghar, barf par flying scooter",
+    "Aasmaan Bazaar — badalon mein dukaan, seedhi hawa se",
+    "Chumbak Sheher — gaadiyan bina sadak ke tairti hain",
+    "Neon Kolkata 2065 — tram ab hawa mein chalti hai",
+    "Retila Future Gaon — ret par solar kheton ki hariyali",
+    "Jheel Nagri — paani par bane ghar, naav hi bus hai",
+    "Bijli Gaon — har chhat par bijli, raat din jaisi roshan",
+    "Antariksh Adda — Dharti ke upar chhota sa station-gaon",
+    "Gulaab Sheher — har gali mein phoolon wali robot bagiya",
+    "Dhaatu Nagar — chaandi jaise chamakte tower, hawa saaf",
+    "Sagar Kinara 2070 — lehren bijli banati hain",
+    "Ped Sheher — sau saal purane pedon par mohalle",
+    "Kaanch Gaon — sheeshe ke ghar, andar hamesha bahaar",
+    "Ujaala Basti — suraj kabhi doobta nahi, panel ki roshni",
+    "Mitti Future Gaon — mitti ke ghar, andar robot ki suvidha",
+    "Sitaara Nagar — raat ko poora sheher taaron jaisa chamakta hai"
+  ];
+  var works = [
+    "Flying Bike ke ustaad mechanic",
+    "Robot dost banane wale engineer",
+    "Chaand par chai ki dukaan ke malik",
+    "Future video banane wale mashhoor creator",
+    "Hawa mein udne wale kheton ke kisan",
+    "AI teacher — bachchon ko robot ke saath padhate ho",
+    "Samundar ke neeche sheher ke guide",
+    "Taaron tak parcel pahunchane wale pilot",
+    "Gaon ke pehle space station ke incharge",
+    "Sapno ki film banane wale director",
+    "Cricket stadium ke hologram coach",
+    "Gaon ke bachchon ko space yatra karane wale teacher",
+    "Robot doctor ke saath kaam karne wale nurse",
+    "Future khana banane wale mashhoor chef",
+    "Udne wali train ke driver",
+    "Baadal par kheti ke expert",
+    "Gaon ke drone dakiyaon ke sardar",
+    "Hologram film ke hero ke dost kalakaar",
+    "Roboton ko Hindi sikhane wale ustaad",
+    "Samundar ki safai karne wali team ke neta",
+    "Future bike design karne wale kalakaar",
+    "Chaand ke hotel ke manager",
+    "Gaon mein muft internet baantne wale engineer",
+    "Taaron ki photo kheenchne wale photographer",
+    "AI awaaz banane wale mashhoor artist",
+    "Udne wale auto ke pehle driver",
+    "Barish ka mausam pehle batane wale vaigyanik",
+    "Robot cricket team ke captain",
+    "Gaon ki library ko digital banane wale sir",
+    "Sapno ka ghar design karne wale architect"
+  ];
+  var rides = [
+    "Udnay wali Green Ninja bike",
+    "Chhota sa personal helicopter",
+    "Paani par chalne wali scooter",
+    "Robot ghoda — bina khana khaye daudta hai",
+    "Baadal ke upar chalne wali train ki apni seat",
+    "Suraj se charge hone wali flying car",
+    "Pedon ke beech udne wala jhula-pod",
+    "Chaand tak jaane wali weekend bus",
+    "Hawa mein tairne wala chhota sa jahaz",
+    "Bina driver wali apni taxi jo dost jaisi hai",
+    "Barf aur paani dono par chalne wali boat-bike",
+    "Aasmaan mein seedhi banane wala lift-pod",
+    "Gaon se sheher 10 minute wali udaan bus",
+    "Pedon ki chhaon mein chalne wali thandi scooter",
+    "Taaron tak jaane wali chhoti rocket sawari",
+    "Apne aap charge hone wali chaandi bike"
+  ];
+  var homes = [
+    "Baadal ke upar chhota sa ghar, subah suraj darwaze par",
+    "Ped par bana smart ghar, lift ped ke tane mein",
+    "Samundar kinare glass wala ghar, machhliyan khidki se dikhti hain",
+    "Gaon mein bada pakka ghar, chhat par solar aur drone parking",
+    "Pahad par ghar, balcony se poora sheher dikhta hai",
+    "Chaand par chhota sa kamra, khidki se Dharti dikhti hai",
+    "Tairta hua ghar nadi par, jahan man kare wahan ruko",
+    "Robot wala ghar jo khud saaf ho jata hai",
+    "Aangan wala ghar jahan baarish ki boondein geet gaati hain",
+    "Kaanch ki chhat wala ghar, bistar se taare dikhte hain",
+    "Gaon ke kinare farm-house, robot khet sambhalta hai",
+    "Hawa mein tairta kamra, seedhi badal se banti hai",
+    "Purani haveli naye rang mein, andar future ki suvidha",
+    "Jheel ke beech chhota ghar, naav darwaze par bandhi",
+    "Suraj ki roshni se garam rehne wala barf-ghar",
+    "Bada sa ghar jismein doston ke liye hamesha jagah hai"
+  ];
+  var friends = [
+    "Chhota robot dost jo chai bana kar laata hai",
+    "Bolne wala tota jo future ki khabar sunata hai",
+    "Hawa mein udne wala dost jo raasta dikhata hai",
+    "Purana dost, ab Chaand se video call karta hai",
+    "Robot kutta jo kabhi thakta nahi",
+    "Gaon wala dost jo ab space station par kaam karta hai",
+    "Chhoti si AI dost jo har mushkil mein salah deti hai",
+    "Taaron se aaya dost jo sirf tumhe dikhta hai",
+    "Bike samajhne wala mechanic dost, aadha robot",
+    "Hamesha hasane wala dost, dukh mein saath khada",
+    "Baadal par rehne wala dost, baarish mein milne aata hai",
+    "Samundar ke neeche se aaya dost, moti tohfe laata hai"
+  ];
+  var powers = [
+    "Jo socho, wo screen par dikh jaye",
+    "Ek minute mein kahin bhi pahunch jana",
+    "Janwaron ki baat samajh lena",
+    "Barish ko bula lena jab kheton ko zaroorat ho",
+    "Har bhasha bol lena, robot ki bhi",
+    "Neend mein seekh lena, subah sab yaad",
+    "Haath lagate hi tooti cheez theek ho jaye",
+    "Doston ke man ki baat bina bole samajh lena",
+    "Andhere mein bhi saaf dekh lena",
+    "Ek baar padha hua hamesha yaad rehna",
+    "Hawa ko rok kar thandi hawa bula lena",
+    "Pedon ko tezi se bada kar dena",
+    "Khoi hui cheez turant dhoondh lena",
+    "Bina bole gaana baja dena jahan khade ho",
+    "Paani ko barf aur barf ko paani kar dena",
+    "Dukh mein baithe insaan ko hasa dena"
+  ];
+  var colors = [
+    ["Hara (Green)", "#22c55e"], ["Sunehra (Golden)", "#f59e0b"],
+    ["Neela (Blue)", "#38bdf8"], ["Gulaabi (Pink)", "#f472b6"],
+    ["Baingani (Purple)", "#a78bfa"], ["Laal (Red)", "#ef4444"],
+    ["Narangi (Orange)", "#fb923c"], ["Safed (White)", "#f8fafc"],
+    ["Kaala (Black)", "#111827"], ["Peela (Yellow)", "#facc15"],
+    ["Aasmaani (Sky)", "#7dd3fc"], ["Chaandi (Silver)", "#cbd5e1"]
+  ];
+  var goods = [
+    "Tumhari mehnat ek din tumhe wahan le jayegi jahan log tumhara naam izzat se lenge. 🌟",
+    "Gaon se shuru hua safar ek din sheher ki pehchan banega. 🏆",
+    "Tumhare saath chalne wale dost hamesha tum par garv karenge. ❤️",
+    "Ek achha mauka tumhara intezaar kar raha hai — bas rukna mat. 🚀",
+    "Tumhara parivar ek din kahega: humne kaha tha, ye kuch bada karega. 🙏",
+    "Chhoti shuruaat, bada naam — yahi tumhari kahani hai. ✨",
+    "Jo sapna aaj mazak lagta hai, kal wahi tumhari pehchan hoga. 🔮",
+    "Tum jahan jaoge, wahan roshni saath jayegi. 💡",
+    "Thak kar rukna tumhari aadat nahi, yahi tumhari taakat hai. 💪",
+    "Ek din tumhari kahani sunkar dusre hausla paayenge. 📖",
+    "Jo aaj chhota lagta hai, kal wahi sabse bada hoga. 🌱",
+    "Tumhara naam ek din gaon ki shaan hoga. 🏡",
+    "Mushkil raasta hi badi manzil tak jaata hai. 🛣️",
+    "Tumhare sapne sach hone ke liye tumhe khud par bharosa hai. ⭐",
+    "Aane wala samay tumhare liye khushiyan laayega. 🎉",
+    "Tum jaise dost kismat walon ko milte hain. 🤝"
+  ];
+
+  function hash(str) {
+    var h = 2166136261;
+    for (var i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    // Avalanche mix: milte-julte naam par bhi card achhi tarah bikhre
+    h ^= h >>> 16; h = Math.imul(h, 2246822507);
+    h ^= h >>> 13; h = Math.imul(h, 3266489909);
+    h ^= h >>> 16;
+    return h >>> 0;
+  }
+  // Har hisse ke liye alag seed, taaki card ke hisse ek dusre se chipke na rahein
+  function pick(arr, base, salt) { return arr[hash(base + "#" + salt) % arr.length]; }
+
+  var lastText = "", lastCard = null;
+
+  function showError(msg) {
+    var e = document.getElementById("error");
+    e.textContent = msg; e.style.display = msg ? "block" : "none";
+  }
+
+  function makeCard() {
+    var rawName = document.getElementById("name").value;
+    var name = rawName.trim().replace(/\s+/g, " ");
+    var dob = document.getElementById("dob").value;
+    if (!name) { showError("Pehle apna naam likho 🙂"); return; }
+    if (!dob) { showError("Janm-tithi bhi daalo 🙂"); return; }
+    var dobDate = new Date(dob + "T00:00:00");
+    if (isNaN(dobDate) || dobDate > new Date()) { showError("Sahi janm-tithi daalo 🙂"); return; }
+    showError("");
+
+    var base = name.toLowerCase() + "|" + dob;
+    var seed = hash(base);
+    var year = 2040 + (hash(base + "#year") % 41); // 2040–2080
+    var city = pick(cities, base, "city"), work = pick(works, base, "work");
+    var ride = pick(rides, base, "ride"), home = pick(homes, base, "home");
+    var friend = pick(friends, base, "friend"), power = pick(powers, base, "power");
+    var good = pick(goods, base, "good"), color = pick(colors, base, "color");
+    var lucky = (hash(base + "#lucky") % 99) + 1;
+    var roll = hash(base + "#badge") % 100;
+    var badge = roll < 8 ? ["★ SUPER RARE CARD", "super"] : roll < 30 ? ["◆ RARE CARD", "rare"] : ["✦ FUTURE CARD", ""];
+
+    document.getElementById("cAvatar").textContent = name.charAt(0).toUpperCase();
+    document.getElementById("cName").textContent = name;
+    document.getElementById("cYear").textContent = "Saal " + year + " mein tumhari zindagi ✨";
+    var b = document.getElementById("cBadge");
+    b.textContent = badge[0]; b.className = "badge " + badge[1];
+    document.getElementById("cCity").textContent = city;
+    document.getElementById("cWork").textContent = work;
+    document.getElementById("cRide").textContent = ride;
+    document.getElementById("cHome").textContent = home;
+    document.getElementById("cFriend").textContent = friend;
+    document.getElementById("cPower").textContent = power;
+    document.getElementById("cLucky").textContent = lucky;
+    var cc = document.getElementById("cColor");
+    cc.textContent = "";
+    var sw = document.createElement("span"); sw.className = "swatch"; sw.style.background = color[1];
+    cc.appendChild(sw); cc.appendChild(document.createTextNode(color[0]));
+    document.getElementById("cGood").textContent = good;
+
+    lastCard = { name: name, year: year, city: city, work: work, ride: ride, home: home,
+                 friend: friend, power: power, lucky: lucky, color: color, good: good,
+                 badge: badge[0], golden: document.getElementById("card").classList.contains("golden") };
+    lastText = "🔮 Mera Future Card — " + name + " (Saal " + year + ") " + badge[0] + "\n" +
+      "🏙️ Sheher: " + city + "\n💼 Kaam: " + work + "\n🚀 Sawari: " + ride + "\n" +
+      "🏠 Ghar: " + home + "\n🤖 Future Dost: " + friend + "\n⭐ Superpower: " + power + "\n" +
+      "🍀 Lucky Number: " + lucky + " | 🎨 Lucky Rang: " + color[0] + "\n" + good +
+      "\n\nTum bhi apna Future Card banao — FutureDekho (sirf manoranjan ke liye hai)";
+
+    var box = document.getElementById("cardBox");
+    box.style.display = "block";
+    box.scrollIntoView({ behavior: "smooth" });
+  }
+
+  // Card ki photo (PNG) phone mein hi banti hai, kahin bheji nahi jaati
+  function wrapText(ctx, text, x, y, maxW, lineH) {
+    var words = text.split(" "), line = "", lines = [];
+    for (var i = 0; i < words.length; i++) {
+      var test = line ? line + " " + words[i] : words[i];
+      if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = words[i]; }
+      else line = test;
+    }
+    if (line) lines.push(line);
+    for (var j = 0; j < lines.length; j++) ctx.fillText(lines[j], x, y + j * lineH);
+    return y + lines.length * lineH;
+  }
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function cardImageBlob(cb) {
+    if (!lastCard) return;
+    lastCard.golden = document.getElementById("card").classList.contains("golden");
+    var c = lastCard, W = 1080, H = 1500;
+    var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    var ctx = cv.getContext("2d");
+    var g = ctx.createLinearGradient(0, 0, W, H);
+    if (c.golden) { g.addColorStop(0, "#4a2f00"); g.addColorStop(.55, "#8a5a00"); g.addColorStop(1, "#d4a017"); }
+    else { g.addColorStop(0, "#232a63"); g.addColorStop(.6, "#4b1d7a"); g.addColorStop(1, "#8a2be2"); }
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    // taare
+    ctx.fillStyle = "rgba(255,255,255,.85)";
+    var s = hash(c.name + c.year);
+    for (var i = 0; i < 90; i++) {
+      s = (Math.imul(s, 1103515245) + 12345) >>> 0;
+      var x = s % W; s = (Math.imul(s, 1103515245) + 12345) >>> 0;
+      ctx.beginPath(); ctx.arc(x, s % H, (s % 3) + 1, 0, 7); ctx.fill();
+    }
+    ctx.strokeStyle = c.golden ? "#ffe29a" : "rgba(255,209,102,.8)"; ctx.lineWidth = 6;
+    roundRect(ctx, 28, 28, W - 56, H - 56, 44); ctx.stroke();
+    ctx.fillStyle = "#ffd166"; ctx.font = "700 34px system-ui, sans-serif";
+    ctx.fillText("🔮 FUTUREDEKHO", 70, 105);
+    ctx.textAlign = "right"; ctx.font = "800 30px system-ui, sans-serif";
+    ctx.fillText(c.badge, W - 70, 105); ctx.textAlign = "left";
+    ctx.fillStyle = "#ffffff"; ctx.font = "800 76px system-ui, sans-serif";
+    wrapText(ctx, c.name, 70, 195, W - 140, 84);
+    ctx.fillStyle = "#d9d4ff"; ctx.font = "400 40px system-ui, sans-serif";
+    ctx.fillText("Saal " + c.year + " mein tumhari zindagi ✨", 70, 262);
+    var rows = [["🏙️ FUTURE SHEHER", c.city], ["💼 FUTURE KAAM", c.work],
+                ["🚀 FUTURE SAWARI", c.ride], ["🏠 FUTURE GHAR", c.home],
+                ["🤖 FUTURE DOST", c.friend], ["⭐ SUPERPOWER", c.power],
+                ["🍀 LUCKY NUMBER / 🎨 RANG", c.lucky + "  •  " + c.color[0]]];
+    var y = 310;
+    rows.forEach(function (r) {
+      ctx.fillStyle = "rgba(0,0,0,.28)"; roundRect(ctx, 70, y, W - 140, 118, 26); ctx.fill();
+      ctx.fillStyle = "#bdb6f2"; ctx.font = "700 27px system-ui, sans-serif";
+      ctx.fillText(r[0], 100, y + 42);
+      ctx.fillStyle = "#ffffff"; ctx.font = "600 37px system-ui, sans-serif";
+      wrapText(ctx, r[1], 100, y + 88, W - 200, 44);
+      y += 134;
+    });
+    ctx.fillStyle = "rgba(255,209,102,.18)"; roundRect(ctx, 70, y + 6, W - 140, 150, 26); ctx.fill();
+    ctx.fillStyle = "#ffe9b8"; ctx.font = "600 38px system-ui, sans-serif"; ctx.textAlign = "center";
+    wrapText(ctx, c.good, W / 2, y + 66, W - 220, 48);
+    ctx.textAlign = "left"; ctx.fillStyle = "rgba(244,241,255,.8)"; ctx.font = "400 29px system-ui, sans-serif";
+    ctx.fillText("Sirf manoranjan ke liye hai, asal bhavishya nahi", 70, H - 64);
+    cv.toBlob(function (blob) { cb(blob); }, "image/png");
+  }
+
+  document.getElementById("makeBtn").addEventListener("click", makeCard);
+  ["name", "dob"].forEach(function (id) {
+    document.getElementById(id).addEventListener("keydown", function (e) {
+      if (e.key === "Enter") makeCard();
+    });
+  });
+  document.getElementById("againBtn").addEventListener("click", function () {
+    document.getElementById("cardBox").style.display = "none";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    document.getElementById("name").focus();
+  });
+  document.getElementById("goldBtn").addEventListener("click", function () {
+    document.getElementById("card").classList.toggle("golden");
+  });
+  document.getElementById("waBtn").addEventListener("click", function () {
+    if (lastText) window.open("https://wa.me/?text=" + encodeURIComponent(lastText), "_blank");
+  });
+  document.getElementById("shareBtn").addEventListener("click", function () {
+    if (navigator.share) {
+      navigator.share({ title: "Mera Future Card", text: lastText }).catch(function(){});
+    } else if (navigator.clipboard) {
+      navigator.clipboard.writeText(lastText).then(function () {
+        alert("Card ka text copy ho gaya! WhatsApp par paste karke bhej do 📤");
+      });
+    } else { alert(lastText); }
+  });
+  document.getElementById("imgBtn").addEventListener("click", function () {
+    cardImageBlob(function (blob) {
+      if (!blob) return;
+      var file = new File([blob], "mera-future-card.png", { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: "Mera Future Card", text: lastText }).catch(function(){});
+      } else {
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob); a.download = "mera-future-card.png";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+      }
+    });
+  });
+  document.getElementById("dob").max = new Date().toISOString().split("T")[0];
+</script>
+</body>
+</html>
